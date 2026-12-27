@@ -1,0 +1,70 @@
+function getCookie(cname) {
+    let name = cname + "=";
+    let decodedCookie = decodeURIComponent(document.cookie);
+    let ca = decodedCookie.split(';');
+    for(let i = 0; i <ca.length; i++) {
+        let c = ca[i];
+        while (c.charAt(0) == ' ') {
+            c = c.substring(1);
+        }
+        if (c.indexOf(name) == 0) {
+            return c.substring(name.length, c.length);
+        }
+    }
+    return "";
+}
+
+const video_swap = function() {
+
+    // This function will set video_swap to the following values:
+    //  0 == Apple device of a full supported browser (Chrome, Firefox, Edge), also Android 
+    //  1 == Device is Android and comes from Media (?cid=wwa-*) and need to swap from HLS to MP4
+    //  2 == Device is Android and the text-only apps, then no video at all
+
+    isAndroidAndMedia = 0;
+    isAndroidNoCalendar = 0;
+
+    const u_agent = window.navigator.userAgent.toLowerCase();
+
+    const querySearch = "cid=wwa-";
+
+    // Calendar only, hide the link if > 0
+    if ((u_agent.indexOf("android") >= 0) || (u_agent.indexOf("linux") >= 0) || (u_agent.indexOf("huawei") >= 0) || (u_agent.indexOf("vivo") >= 0) || (u_agent.indexOf("oppo") >= 0)) {
+        isAndroidNoCalendar = 1;
+    }
+
+    // if coming from media then fallback to mp4 if == 1
+    const queryString = window.location.search.toLowerCase();
+    if (queryString.indexOf(querySearch) >= 0) {
+        isAndroidAndMedia = 1;
+    } else {
+        if (getCookie("s_campaign").indexOf("wwa-") >= 0) {
+            isAndroidAndMedia = 1;
+        }
+    }
+
+    // Huawei HarmonyOS and other browsers that can't run m3u8 then fallback to mp4 if == 1
+    const disable_u_agents1 = [
+        "huawei"
+    ]
+
+    disable_u_agents1.some(agent => {
+        if(u_agent.indexOf(agent) > -1) {
+            isAndroidAndMedia = 1;
+        }
+    })
+
+    // China iQoo app doesn't support any video at all (eBook reader)
+    const disable_u_agents2 = [
+        "iqoo",
+        "ireader"
+    ]
+
+    disable_u_agents2.some(agent => {
+        if(u_agent.indexOf(agent) > -1) {
+            isAndroidAndMedia = 2;
+        }
+    })
+}
+
+window.onload = video_swap();
